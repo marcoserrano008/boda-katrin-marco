@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" role="img" aria-labelledby="title description">
+  <title id="title">Código QR de ejemplo</title>
+  <desc id="description">Marcador decorativo reemplazable por el código QR de regalo.</desc>
+  <rect width="280" height="280" rx="8" fill="#fffdf8"/>
+  <g fill="#26304f" shape-rendering="crispEdges">
+    <path d="M22 22h70v70H22zM188 22h70v70h-70zM22 188h70v70H22z"/>
+    <path fill="#fffdf8" d="M34 34h46v46H34zM200 34h46v46h-46zM34 200h46v46H34z"/>
+    <path d="M46 46h22v22H46zM212 46h22v22h-22zM46 212h22v22H46z"/>
+    <path d="M106 22h12v12h-12zM130 22h12v12h-12zM154 22h12v12h-12zM106 46h12v12h-12zM142 46h12v12h-12zM106 70h12v12h-12zM130 82h12v12h-12zM94 106h12v12H94zM118 106h12v12h-12zM142 106h12v12h-12zM166 106h12v12h-12zM190 106h12v12h-12zM214 106h12v12h-12zM94 130h12v12H94zM118 130h12v12h-12zM154 130h12v12h-12zM190 130h12v12h-12zM226 130h12v12h-12zM106 154h12v12h-12zM142 154h12v12h-12zM166 154h12v12h-12zM202 154h12v12h-12zM94 166h12v12H94zM118 178h12v12h-12zM142 178h12v12h-12zM166 178h12v12h-12zM190 178h12v12h-12zM214 178h12v12h-12zM106 202h12v12h-12zM130 202h12v12h-12zM154 202h12v12h-12zM178 202h12v12h-12zM202 202h12v12h-12zM106 226h12v12h-12zM142 226h12v12h-12zM166 238h12v12h-12zM190 226h12v12h-12zM226 226h12v12h-12zM94 250h12v12H94zM118 250h12v12h-12zM142 250h12v12h-12zM214 250h12v12h-12z"/>
+  </g>
+  <rect x="99" y="112" width="82" height="56" rx="6" fill="#fbf6ec" stroke="#e7d8c7" stroke-width="2"/>
+  <text x="140" y="148" fill="#6f7a35" font-family="Georgia,serif" font-size="20" text-anchor="middle" letter-spacing="3">QR</text>
+</svg>
