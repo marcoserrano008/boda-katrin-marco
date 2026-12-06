@@ -1465,7 +1465,7 @@ a {
   font-family: var(--font-display);
   font-size: clamp(2.3rem, 7vw, 3.25rem);
   font-weight: 500;
-  line-height: 1;
+  line-height: 1.08;
 }
 
 .guest-name {

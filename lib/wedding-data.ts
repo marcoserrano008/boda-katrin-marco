@@ -8,7 +8,7 @@ export const weddingData = {
     socialImageAlt: 'Ilustración en acuarela de Katrin y Marco con sus tres perritos en un jardín de flores',
   },
   defaults: {
-    recipientName: 'Querido invitado',
+    recipientName: 'Ti',
     recipientNameByGender: {
       F: 'Querida invitada',
       M: 'Querido invitado',
@@ -66,7 +66,7 @@ export const weddingData = {
       recipientLabelByGender: {
         F: 'Para nuestra invitada',
         M: 'Para nuestro invitado',
-        default: 'Invitación para',
+        default: 'Invitación especial para',
       },
     },
     calendar: {
@@ -103,7 +103,7 @@ export const weddingData = {
     },
     guest: {
       eyebrow: 'Una invitación especial',
-      title: 'Querido/a',
+      title: 'Con cariño para',
       titleByGender: {
         F: 'Querida',
         M: 'Querido',
