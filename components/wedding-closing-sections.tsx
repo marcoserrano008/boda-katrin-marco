@@ -68,9 +68,11 @@ export function WeddingClosingSections() {
           <WeddingReveal className="gift-qr-wrap" delay={0.1}>
             <div className="gift-qr-artwork">
               <Image
-                src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-IyeJuA15znJKdkK5lIdSFQYazDQvGV.png"
+                src="/images/wedding-gift-qr.webp"
                 alt={weddingData.copy.gifts.qrAlt}
-                loading="lazy"
+                loading="eager"
+                fetchPriority="low"
+                decoding="async"
                 width={406}
                 height={488}
                 sizes="(max-width: 680px) 78vw, 330px"

@@ -1,3 +1,5 @@
+export type GuestGender = 'F' | 'M'
+
 export const weddingData = {
   seo: {
     title: 'Katrin & Marco — Nuestra Boda',
@@ -7,6 +9,10 @@ export const weddingData = {
   },
   defaults: {
     recipientName: 'Querido invitado',
+    recipientNameByGender: {
+      F: 'Querida invitada',
+      M: 'Querido invitado',
+    },
     guestPasses: 'Tu lugar está reservado',
   },
   couple: {
@@ -57,6 +63,11 @@ export const weddingData = {
       openInstruction: 'Toca el sello para ingresar a la invitación',
       sealAriaLabel: 'Romper el sello y abrir la invitación de {couple}',
       bottomNote: 'Con amor, {initials}',
+      recipientLabelByGender: {
+        F: 'Para nuestra invitada',
+        M: 'Para nuestro invitado',
+        default: 'Invitación para',
+      },
     },
     calendar: {
       kicker: 'Reserva la fecha',
@@ -93,7 +104,12 @@ export const weddingData = {
     guest: {
       eyebrow: 'Una invitación especial',
       title: 'Querido/a',
+      titleByGender: {
+        F: 'Querida',
+        M: 'Querido',
+      },
       reservation: 'Para lo que hemos reservado:',
+      pass: 'pase',
       passes: 'pases',
       confirmationButton: 'CONFIRMAR ASISTENCIA',
     },
@@ -105,7 +121,7 @@ export const weddingData = {
     },
     ceremony: {
       eyebrow: 'Unidos ante Dios',
-      title: 'Ceremonia Religiosa — {time}',
+      title: 'Ceremonia Religiosa',
     },
     celebration: {
       eyebrow: 'Sigamos celebrando',

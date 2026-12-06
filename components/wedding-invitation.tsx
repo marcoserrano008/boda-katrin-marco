@@ -2,18 +2,20 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { CalendarDays, Heart } from 'lucide-react'
+import { CalendarDays, Heart, Volume2, VolumeX } from 'lucide-react'
 import Image from 'next/image'
 import { WeddingDetails } from '@/components/wedding-details'
 import { WeddingReveal } from '@/components/wedding-reveal'
 import { FallingPetals } from '@/components/falling-petals'
+import { InteractivePetals } from '@/components/interactive-petals'
 import { LeafDecoration } from '@/components/leaf-decoration'
-import { formatWeddingText, weddingData } from '@/lib/wedding-data'
+import { formatWeddingText, type GuestGender, weddingData } from '@/lib/wedding-data'
 
 type WeddingInvitationProps = {
   recipientName: string
   confirmationName: string
   guestPasses: string
+  guestGender: GuestGender | null
 }
 
 type CountdownValues = {
@@ -200,24 +202,83 @@ export function WeddingInvitation({
   recipientName,
   confirmationName,
   guestPasses,
+  guestGender,
 }: WeddingInvitationProps) {
   const [isOpening, setIsOpening] = useState(false)
   const [hasEntered, setHasEntered] = useState(false)
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false)
+  const [showMusicHint, setShowMusicHint] = useState(false)
+  const audioRef = useRef<HTMLAudioElement>(null)
   const heroHeadingRef = useRef<HTMLHeadingElement>(null)
   const prefersReducedMotion = useReducedMotion()
+  const coverRecipientLabel = guestGender
+    ? weddingData.copy.cover.recipientLabelByGender[guestGender]
+    : weddingData.copy.cover.recipientLabelByGender.default
+
+  useEffect(() => {
+    const root = document.documentElement
+    if (!hasEntered) {
+      window.scrollTo(0, 0)
+      root.classList.add('cover-scroll-locked')
+    } else {
+      root.classList.remove('cover-scroll-locked')
+    }
+
+    return () => {
+      root.classList.remove('cover-scroll-locked')
+    }
+  }, [hasEntered])
 
   useEffect(() => {
     if (hasEntered) heroHeadingRef.current?.focus({ preventScroll: true })
   }, [hasEntered])
 
+  useEffect(() => {
+    if (!hasEntered) return
+    setShowMusicHint(true)
+    const timer = window.setTimeout(() => setShowMusicHint(false), 4500)
+    return () => window.clearTimeout(timer)
+  }, [hasEntered])
+
   function openInvitation() {
     if (isOpening) return
     setIsOpening(true)
-    window.setTimeout(() => setHasEntered(true), prefersReducedMotion ? 100 : 900)
+    const audio = audioRef.current
+    if (audio) {
+      audio.volume = 0.3
+      void audio.play().catch(() => {
+        setIsMusicPlaying(false)
+      })
+    }
+    window.setTimeout(() => setHasEntered(true), prefersReducedMotion ? 120 : 980)
+  }
+
+  function toggleMusic() {
+    setShowMusicHint(false)
+    const audio = audioRef.current
+    if (!audio) return
+    audio.volume = 0.3
+    if (audio.paused) {
+      void audio.play().catch(() => {
+        setIsMusicPlaying(false)
+      })
+    } else {
+      audio.pause()
+    }
   }
 
   return (
     <>
+      <audio
+        ref={audioRef}
+        src="/audio/wedding-music.mp3"
+        preload="none"
+        loop
+        playsInline
+        onPlay={() => setIsMusicPlaying(true)}
+        onPause={() => setIsMusicPlaying(false)}
+      />
+      <InteractivePetals />
       <AnimatePresence>
         {!hasEntered && (
           <motion.section
@@ -228,26 +289,128 @@ export function WeddingInvitation({
             exit={
               prefersReducedMotion
                 ? { opacity: 0 }
-                : { clipPath: 'inset(0 0 100% 0)', opacity: 0.7 }
+                : { opacity: 0 }
             }
-            transition={{ duration: prefersReducedMotion ? 0.18 : 0.85, ease: [0.76, 0, 0.24, 1] }}
+            transition={{ duration: prefersReducedMotion ? 0.16 : 0.35, ease: 'easeOut' }}
           >
-            <div className="cover-frame" aria-hidden="true" />
-            <span className="cover-flower cover-flower--top" aria-hidden="true">
+            <motion.div
+              className="cover-frame"
+              aria-hidden="true"
+              initial={false}
+              animate={{ opacity: isOpening ? 0 : 1 }}
+              transition={{ duration: 0.35, ease: 'easeOut' }}
+            />
+            <motion.span
+              className="cover-flower cover-flower--top"
+              aria-hidden="true"
+              initial={false}
+              animate={{ opacity: isOpening ? 0 : 0.78 }}
+              transition={{ duration: 0.35, ease: 'easeOut' }}
+            >
               <i />
               <i />
               <i />
-            </span>
-            <span className="cover-flower cover-flower--bottom" aria-hidden="true">
+            </motion.span>
+            <motion.span
+              className="cover-flower cover-flower--bottom"
+              aria-hidden="true"
+              initial={false}
+              animate={{ opacity: isOpening ? 0 : 0.78 }}
+              transition={{ duration: 0.35, ease: 'easeOut' }}
+            >
               <i />
               <i />
               <i />
-            </span>
-            <div className="cover-content">
-              <p className="cover-eyebrow">{weddingData.copy.cover.eyebrow}</p>
-              <p className="cover-recipient">{recipientName}</p>
-              <p className="cover-passes">{guestPasses}</p>
-              <div className="seal-control">
+            </motion.span>
+
+            <div className="envelope-stage">
+              <motion.div
+                className="envelope-pocket"
+                initial={false}
+                animate={
+                  isOpening && !prefersReducedMotion
+                    ? { y: '66svh', opacity: 0 }
+                    : { y: 0, opacity: 1 }
+                }
+                transition={{ duration: 0.85, delay: 0.16, ease: [0.4, 0, 0.2, 1] }}
+              >
+                <svg
+                  className="envelope-pocket-svg"
+                  viewBox="0 0 1000 620"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M 0 0 L 500 115 L 1000 0 L 1000 620 L 0 620 Z"
+                    className="envelope-paper-fill"
+                  />
+                  <path
+                    d="M 0 0 L 500 115 L 1000 0"
+                    className="envelope-crease-stroke"
+                    fill="none"
+                  />
+                  <path
+                    d="M 0 620 L 420 280 M 1000 620 L 580 280"
+                    className="envelope-side-crease"
+                    fill="none"
+                  />
+                </svg>
+                <div className="envelope-pocket-content">
+                  <p className="cover-instruction">
+                    {isOpening
+                      ? weddingData.copy.cover.openingMessage
+                      : weddingData.copy.cover.openInstruction}
+                  </p>
+                  <div className="cover-guest">
+                    <p className="cover-recipient-label">{coverRecipientLabel}</p>
+                    <p className="cover-recipient">{recipientName}</p>
+                  </div>
+                </div>
+              </motion.div>
+
+              <motion.div
+                className="envelope-flap"
+                initial={false}
+                animate={
+                  isOpening && !prefersReducedMotion
+                    ? { rotateX: 168, opacity: [1, 1, 0] }
+                    : { rotateX: 0, opacity: 1 }
+                }
+                transition={{
+                  duration: 0.85,
+                  delay: 0.1,
+                  ease: [0.45, 0, 0.25, 1],
+                  times: [0, 0.68, 1],
+                }}
+              >
+                <svg
+                  className="envelope-flap-svg"
+                  viewBox="0 0 1000 540"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M 0 0 L 1000 0 L 1000 390 Q 560 505 500 528 Q 440 505 0 390 Z"
+                    className="envelope-flap-fill"
+                  />
+                  <path
+                    d="M 0 390 Q 440 505 500 528 Q 560 505 1000 390"
+                    className="envelope-flap-stroke"
+                    fill="none"
+                  />
+                </svg>
+                <div className="envelope-flap-content">
+                  <p className="cover-eyebrow">{weddingData.copy.cover.eyebrow}</p>
+                  <p className="cover-monogram">
+                    {weddingData.couple.bride}{' '}
+                    <span>{weddingData.couple.connector}</span>{' '}
+                    {weddingData.couple.groom}
+                  </p>
+                </div>
+              </motion.div>
+
+              <div className="seal-control seal-control--envelope">
+                {!isOpening && <span className="wax-seal-glow" aria-hidden="true" />}
                 <motion.button
                   type="button"
                   className="wax-seal"
@@ -260,11 +423,32 @@ export function WeddingInvitation({
                   animate={
                     isOpening
                       ? { scale: 0.72, rotate: 14, opacity: 0, filter: 'blur(3px)' }
-                      : { scale: 1, rotate: 0, opacity: 1, filter: 'blur(0px)' }
+                      : prefersReducedMotion
+                        ? { scale: 1, rotate: 0, opacity: 1, filter: 'blur(0px)' }
+                        : {
+                            scale: [1, 1.07, 1, 1.04, 1],
+                            rotate: 0,
+                            opacity: 1,
+                            filter: 'blur(0px)',
+                          }
                   }
-                  whileHover={prefersReducedMotion || isOpening ? undefined : { scale: 1.05, y: -2 }}
+                  whileHover={prefersReducedMotion || isOpening ? undefined : { scale: 1.08, y: -2 }}
                   whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
-                  transition={{ duration: prefersReducedMotion ? 0.12 : 0.5, ease: 'easeInOut' }}
+                  transition={
+                    isOpening || prefersReducedMotion
+                      ? { duration: prefersReducedMotion ? 0.12 : 0.42, ease: 'easeInOut' }
+                      : {
+                          scale: {
+                            duration: 2.1,
+                            repeat: Infinity,
+                            repeatDelay: 0.45,
+                            ease: 'easeInOut',
+                            times: [0, 0.18, 0.36, 0.54, 1],
+                          },
+                          duration: 0.42,
+                          ease: 'easeInOut',
+                        }
+                  }
                 >
                 </motion.button>
                 <AnimatePresence>
@@ -272,48 +456,91 @@ export function WeddingInvitation({
                     <>
                       <motion.span
                         className="wax-shard wax-shard--one"
-                        initial={{ opacity: 0, x: 0, y: 0, rotate: 0 }}
-                        animate={{ opacity: 0, x: -38, y: -34, rotate: -36 }}
-                        transition={{ duration: 0.66, ease: 'easeOut' }}
+                        initial={{ opacity: 0, scale: 0.6, x: 0, y: 0, rotate: 0 }}
+                        animate={{
+                          opacity: [0, 0.95, 0],
+                          scale: [0.6, 1.05, 0.55],
+                          x: -44,
+                          y: -36,
+                          rotate: -38,
+                        }}
+                        transition={{ duration: 0.66, ease: 'easeOut', times: [0, 0.25, 1] }}
                         aria-hidden="true"
                       />
                       <motion.span
                         className="wax-shard wax-shard--two"
-                        initial={{ opacity: 0, x: 0, y: 0, rotate: 0 }}
-                        animate={{ opacity: 0, x: 42, y: -24, rotate: 32 }}
-                        transition={{ duration: 0.72, ease: 'easeOut', delay: 0.04 }}
+                        initial={{ opacity: 0, scale: 0.6, x: 0, y: 0, rotate: 0 }}
+                        animate={{
+                          opacity: [0, 0.95, 0],
+                          scale: [0.6, 1.05, 0.55],
+                          x: 46,
+                          y: -26,
+                          rotate: 34,
+                        }}
+                        transition={{ duration: 0.72, ease: 'easeOut', delay: 0.04, times: [0, 0.25, 1] }}
                         aria-hidden="true"
                       />
                       <motion.span
                         className="wax-shard wax-shard--three"
-                        initial={{ opacity: 0, x: 0, y: 0, rotate: 0 }}
-                        animate={{ opacity: 0, x: -15, y: 43, rotate: 55 }}
-                        transition={{ duration: 0.62, ease: 'easeOut', delay: 0.03 }}
+                        initial={{ opacity: 0, scale: 0.6, x: 0, y: 0, rotate: 0 }}
+                        animate={{
+                          opacity: [0, 0.95, 0],
+                          scale: [0.6, 1.05, 0.55],
+                          x: -16,
+                          y: 45,
+                          rotate: 55,
+                        }}
+                        transition={{ duration: 0.62, ease: 'easeOut', delay: 0.03, times: [0, 0.25, 1] }}
                         aria-hidden="true"
                       />
                     </>
                   )}
                 </AnimatePresence>
               </div>
-              <p className="cover-instruction">
-                {isOpening
-                  ? weddingData.copy.cover.openingMessage
-                  : weddingData.copy.cover.openInstruction}
-              </p>
-              <p className="cover-monogram">
-                {weddingData.couple.bride}{' '}
-                <span>{weddingData.couple.connector}</span>{' '}
-                {weddingData.couple.groom}
-              </p>
             </div>
           </motion.section>
         )}
       </AnimatePresence>
 
       {hasEntered && <FallingPetals count={22} />}
+      {hasEntered && (
+        <motion.button
+          type="button"
+          className="music-toggle"
+          onClick={toggleMusic}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: 'easeOut' }}
+          aria-label={isMusicPlaying ? 'Pausar música de fondo' : 'Reproducir música de fondo'}
+          aria-pressed={isMusicPlaying}
+        >
+          <AnimatePresence initial={false}>
+            {showMusicHint && isMusicPlaying && (
+              <motion.span
+                key="music-hint"
+                className="music-toggle-label"
+                initial={
+                  prefersReducedMotion ? false : { opacity: 0, width: 0, marginRight: 0 }
+                }
+                animate={{ opacity: 1, width: 'auto', marginRight: 8 }}
+                exit={{ opacity: 0, width: 0, marginRight: 0 }}
+                transition={{
+                  duration: prefersReducedMotion ? 0.12 : 0.32,
+                  ease: 'easeInOut',
+                }}
+              >
+                Clic aquí para silenciar
+              </motion.span>
+            )}
+          </AnimatePresence>
+          <span className="music-toggle-icon" aria-hidden="true">
+            {isMusicPlaying ? <Volume2 size={18} /> : <VolumeX size={18} />}
+          </span>
+        </motion.button>
+      )}
 
       <main
-        className="wedding-page"
+        className={hasEntered ? 'wedding-page' : 'wedding-page wedding-page--locked'}
         aria-hidden={!hasEntered}
         inert={!hasEntered}
         data-recipient-name={recipientName}
@@ -410,6 +637,7 @@ export function WeddingInvitation({
             recipientName={recipientName}
             confirmationName={confirmationName}
             guestPasses={guestPasses}
+            guestGender={guestGender}
           />
         </main>
       </>

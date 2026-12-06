@@ -2,11 +2,13 @@
 
 import { useEffect, useId, useState, type CSSProperties } from 'react'
 
-const PETAL_COLORS = ['#F2B8C6', '#E89AB0', '#B9A3D6', '#FFFFFF'] as const
+export const PETAL_COLORS = ['#F2B8C6', '#E89AB0', '#B9A3D6', '#FFFFFF'] as const
+
+export type PetalColor = (typeof PETAL_COLORS)[number]
 
 type Petal = {
   id: number
-  color: (typeof PETAL_COLORS)[number]
+  color: PetalColor
   left: number
   size: number
   duration: number
@@ -27,8 +29,47 @@ type Petal = {
   rotateZEnd: number
 }
 
-function randomBetween(min: number, max: number) {
+export function randomBetween(min: number, max: number) {
   return min + Math.random() * (max - min)
+}
+
+export function randomPetalColor(): PetalColor {
+  return PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)]
+}
+
+/** Shared watercolor petal SVG used by ambient and interactive petals. */
+export function PetalSvg({
+  color,
+  gradientId,
+}: {
+  color: PetalColor
+  gradientId: string
+}) {
+  return (
+    <svg viewBox="0 0 24 34" width="100%" height="100%" focusable="false">
+      <defs>
+        <linearGradient id={gradientId} x1="12%" y1="8%" x2="88%" y2="92%">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.84" />
+          <stop offset="48%" stopColor={color} stopOpacity="0.78" />
+          <stop offset="100%" stopColor={color} stopOpacity="0.5" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M12 1.5C17.5 6 22.2 12.2 21 19.5c-1 6.2-5.6 11.1-9 13C8.3 29.9 3.6 24.8 3 18.2 2.3 11.4 6.5 5.2 12 1.5Z"
+        fill={`url(#${gradientId})`}
+        stroke={color}
+        strokeOpacity="0.3"
+        strokeWidth="0.65"
+      />
+      <path
+        d="M11.7 4.2c.9 6.3.9 16.9.2 25.1"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeOpacity="0.42"
+        strokeWidth="0.55"
+      />
+    </svg>
+  )
 }
 
 function createPetals(count: number, isMobile: boolean): Petal[] {
@@ -139,29 +180,7 @@ export function FallingPetals({ count = 22 }: { count?: number }) {
               } as CSSProperties
             }
           >
-            <svg viewBox="0 0 24 34" width="100%" height="100%" focusable="false">
-              <defs>
-                <linearGradient id={gradientId} x1="12%" y1="8%" x2="88%" y2="92%">
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.84" />
-                  <stop offset="48%" stopColor={petal.color} stopOpacity="0.78" />
-                  <stop offset="100%" stopColor={petal.color} stopOpacity="0.5" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M12 1.5C17.5 6 22.2 12.2 21 19.5c-1 6.2-5.6 11.1-9 13C8.3 29.9 3.6 24.8 3 18.2 2.3 11.4 6.5 5.2 12 1.5Z"
-                fill={`url(#${gradientId})`}
-                stroke={petal.color}
-                strokeOpacity="0.3"
-                strokeWidth="0.65"
-              />
-              <path
-                d="M11.7 4.2c.9 6.3.9 16.9.2 25.1"
-                fill="none"
-                stroke="#FFFFFF"
-                strokeOpacity="0.42"
-                strokeWidth="0.55"
-              />
-            </svg>
+            <PetalSvg color={petal.color} gradientId={gradientId} />
           </span>
         )
       })}

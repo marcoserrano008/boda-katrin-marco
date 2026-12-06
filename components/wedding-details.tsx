@@ -14,13 +14,14 @@ import {
 import { buttonVariants } from '@/components/ui/button'
 import { WeddingReveal } from '@/components/wedding-reveal'
 import { LeafDecoration } from '@/components/leaf-decoration'
-import { formatWeddingText, weddingData } from '@/lib/wedding-data'
+import { formatWeddingText, type GuestGender, weddingData } from '@/lib/wedding-data'
 import { WeddingClosingSections } from '@/components/wedding-closing-sections'
 
 type WeddingDetailsProps = {
   recipientName: string
   confirmationName: string
   guestPasses: string
+  guestGender: GuestGender | null
 }
 
 const scheduleIcons: Record<(typeof weddingData.schedule)[number]['icon'], LucideIcon> = {
@@ -59,7 +60,15 @@ export function WeddingDetails({
   recipientName,
   confirmationName,
   guestPasses,
+  guestGender,
 }: WeddingDetailsProps) {
+  const guestTitle = guestGender
+    ? weddingData.copy.guest.titleByGender[guestGender]
+    : weddingData.copy.guest.title
+  const passLabel =
+    Number(guestPasses.trim()) === 1
+      ? weddingData.copy.guest.pass
+      : weddingData.copy.guest.passes
   const confirmationMessage = formatWeddingText(
     weddingData.confirmation.messageTemplate,
     { name: confirmationName ? ` ${confirmationName}` : '' },
@@ -76,12 +85,12 @@ export function WeddingDetails({
         <LeafDecoration side="right" size={260} opacity={0.19} rotate={5} />
         <WeddingReveal className="guest-card">
           <span className="eyebrow">{weddingData.copy.guest.eyebrow}</span>
-          <h2 id="guest-title">{weddingData.copy.guest.title}</h2>
+          <h2 id="guest-title">{guestTitle}</h2>
           <p className="guest-name">{recipientName}</p>
           <span className="guest-divider" aria-hidden="true" />
           <p className="guest-reservation">{weddingData.copy.guest.reservation}</p>
           <p className="guest-pass-count">{guestPasses}</p>
-          <p className="guest-pass-label">{weddingData.copy.guest.passes}</p>
+          <p className="guest-pass-label">{passLabel}</p>
           <a
             className={buttonVariants({ className: 'rsvp-button' })}
             href={confirmationUrl}
@@ -147,11 +156,8 @@ export function WeddingDetails({
           </WeddingReveal>
           <WeddingReveal className="ceremony-copy">
             <span className="eyebrow">{weddingData.copy.ceremony.eyebrow}</span>
-            <h2 id="ceremony-title">
-              {formatWeddingText(weddingData.copy.ceremony.title, {
-                time: weddingData.date.time,
-              })}
-            </h2>
+            <h2 id="ceremony-title">{weddingData.copy.ceremony.title}</h2>
+            <p className="ceremony-time">{weddingData.date.time}</p>
             <p className="venue-name">{weddingData.places.ceremonyName}</p>
             <LocationMap
               label={weddingData.places.ceremonyName}

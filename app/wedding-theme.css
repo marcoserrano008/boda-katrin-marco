@@ -119,6 +119,13 @@ html {
   background: var(--wedding-cream);
 }
 
+html.cover-scroll-locked,
+html.cover-scroll-locked body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 body {
   margin: 0;
   min-width: 320px;
@@ -211,9 +218,71 @@ a {
   }
 }
 
+.interactive-petals {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.interactive-petal {
+  position: fixed;
+  display: block;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  animation: interactive-petal-burst var(--petal-duration) linear forwards;
+}
+
+@keyframes interactive-petal-burst {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0)
+      rotateX(0deg)
+      rotateY(0deg)
+      rotateZ(var(--petal-rot-start))
+      scale(0.55);
+  }
+  7% {
+    opacity: var(--petal-opacity);
+    transform: translate3d(var(--petal-burst-x), var(--petal-burst-y), 0)
+      rotateX(var(--petal-rot-x))
+      rotateY(var(--petal-rot-y))
+      rotateZ(var(--petal-rot-start))
+      scale(1);
+  }
+  32% {
+    transform: translate3d(var(--petal-sway-one), var(--petal-fall-one), 0)
+      rotateX(var(--petal-rot-x-end))
+      rotateY(var(--petal-rot-y))
+      rotateZ(var(--petal-rot-mid))
+      scale(1);
+  }
+  64% {
+    transform: translate3d(var(--petal-sway-two), var(--petal-fall-two), 0)
+      rotateX(var(--petal-rot-x))
+      rotateY(var(--petal-rot-y-end))
+      rotateZ(var(--petal-rot-end))
+      scale(1);
+  }
+  90% {
+    opacity: var(--petal-opacity);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--petal-drift), var(--petal-fall-end), 0)
+      rotateX(var(--petal-rot-x-end))
+      rotateY(var(--petal-rot-y))
+      rotateZ(var(--petal-rot-mid))
+      scale(0.85);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .falling-petals,
-  .falling-petal {
+  .falling-petal,
+  .interactive-petals,
+  .interactive-petal {
     animation: none !important;
   }
 }
@@ -235,16 +304,13 @@ a {
   min-height: 100svh;
   place-items: center;
   overflow: hidden;
-  background-color: var(--wedding-cream);
-  background-image:
-    radial-gradient(ellipse at 50% 38%, rgb(255 255 255 / 64%), transparent 34rem),
-    radial-gradient(ellipse at 4% 8%, rgb(242 184 198 / 17%), transparent 22rem),
-    radial-gradient(ellipse at 95% 88%, rgb(191 215 238 / 19%), transparent 25rem),
-    repeating-linear-gradient(90deg, rgb(122 90 60 / 1.2%) 0, rgb(122 90 60 / 1.2%) 1px, transparent 1px, transparent 4px);
+  overscroll-behavior: none;
+  background: transparent;
 }
 
 .cover-frame {
   position: absolute;
+  z-index: 4;
   inset: clamp(12px, 3.4vw, 34px);
   border: 1px solid rgb(122 90 60 / 38%);
   box-shadow: inset 0 0 0 5px rgb(251 246 236 / 85%), inset 0 0 0 6px rgb(122 90 60 / 14%);
@@ -269,14 +335,112 @@ a {
   bottom: 9px;
 }
 
-.cover-content {
+.envelope-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 100svh;
+  overflow: hidden;
+  perspective: 1400px;
+}
+
+.envelope-pocket {
+  position: absolute;
+  z-index: 2;
+  top: 38svh;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  will-change: transform, opacity;
+}
+
+.envelope-pocket-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 -6px 14px rgb(122 90 60 / 6%));
+  pointer-events: none;
+}
+
+.envelope-paper-fill {
+  fill: #f8f1e4;
+}
+
+.envelope-crease-stroke {
+  stroke: rgb(122 90 60 / 22%);
+  stroke-width: 1.5;
+}
+
+.envelope-side-crease {
+  stroke: rgb(122 90 60 / 12%);
+  stroke-width: 1.2;
+}
+
+.envelope-pocket-content {
+  position: relative;
   z-index: 1;
   display: flex;
   width: min(100% - 50px, 450px);
   flex-direction: column;
   align-items: center;
-  padding: 28px 0 42px;
+  padding: calc(12svh + 94px) 0 32px;
   text-align: center;
+}
+
+.envelope-flap {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 54svh;
+  display: flex;
+  justify-content: center;
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.envelope-flap-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 10px 18px rgb(122 90 60 / 13%));
+  pointer-events: none;
+}
+
+.envelope-flap-fill {
+  fill: var(--wedding-cream);
+}
+
+.envelope-flap-stroke {
+  stroke: rgb(122 90 60 / 28%);
+  stroke-width: 1.5;
+}
+
+.envelope-flap-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: min(100% - 50px, 450px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 24px 0 calc(4svh + 96px);
+  text-align: center;
+}
+
+.envelope-flap-content .cover-monogram {
+  margin: 12px 0 0;
+}
+
+.envelope-pocket-content .cover-instruction {
+  margin: 0;
 }
 
 .cover-eyebrow,
@@ -296,25 +460,35 @@ a {
   letter-spacing: 0.22em;
 }
 
-  .cover-recipient {
+.cover-guest {
+  display: flex;
   max-width: 100%;
-  margin: 28px 0 2px;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid rgb(122 90 60 / 18%);
+}
+
+.cover-recipient-label {
+  margin: 0;
+  color: var(--wedding-olive);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.cover-recipient {
+  max-width: 100%;
+  margin: 0;
   color: var(--wedding-navy);
   font-family: var(--font-display);
   font-size: clamp(1.2rem, 4vw, 1.6rem);
   font-weight: 500;
   line-height: 1.12;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-}
-
-
-  .cover-passes {
-  max-width: 100%;
-  margin: 4px 0 28px;
-  color: var(--wedding-olive);
-  font-size: 0.83rem;
-  letter-spacing: 0.04em;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -328,8 +502,48 @@ a {
   place-items: center;
 }
 
+.seal-control--envelope {
+  position: absolute;
+  z-index: 5;
+  top: 50svh;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.wax-seal-glow {
+  position: absolute;
+  z-index: 0;
+  width: 132px;
+  height: 132px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgb(232 154 176 / 42%) 0%, rgb(217 178 106 / 18%) 52%, transparent 74%);
+  pointer-events: none;
+  animation: wax-seal-pulse 2.55s ease-in-out infinite;
+}
+
+@keyframes wax-seal-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  18% {
+    opacity: 0.9;
+    transform: scale(1.16);
+  }
+  36% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  54% {
+    opacity: 0.8;
+    transform: scale(1.1);
+  }
+}
+
 .wax-seal {
   position: relative;
+  z-index: 1;
   display: grid;
   width: 150px;
   height: 150px;
@@ -406,14 +620,23 @@ a {
 }
 
 .cover-monogram {
-  margin: 20px 0 0;
-  color: var(--wedding-branch);
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 5vw, 1.85rem);
-  letter-spacing: 0.1em;
+  margin: 16px 0 24px;
+  color: var(--wedding-rose-ink);
+  font-family: var(--font-handwritten);
+  font-size: clamp(2.2rem, 8vw, 2.85rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 75%);
 }
 
-.cover-monogram span,
+.cover-monogram span {
+  color: var(--wedding-honey-ink);
+  font-family: var(--font-display);
+  font-size: 0.72em;
+  letter-spacing: 0;
+}
+
 .closing-signature span {
   color: var(--wedding-rose-ink);
   font-family: var(--font-display);
@@ -421,6 +644,7 @@ a {
 
 .cover-flower {
   position: absolute;
+  z-index: 4;
   display: flex;
   width: 74px;
   height: 42px;
@@ -428,6 +652,7 @@ a {
   justify-content: center;
   gap: 2px;
   opacity: 0.78;
+  pointer-events: none;
 }
 
 .cover-flower--top {
@@ -467,6 +692,61 @@ a {
 .wedding-page {
   min-height: 100vh;
   overflow: hidden;
+}
+
+.wedding-page--locked {
+  height: 100svh;
+  min-height: 100svh;
+  max-height: 100svh;
+  overflow: hidden;
+}
+
+.music-toggle {
+  position: fixed;
+  z-index: 40;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  min-width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 11px;
+  border: 1px solid rgb(122 90 60 / 32%);
+  border-radius: 9999px;
+  color: var(--wedding-olive);
+  background: rgb(251 246 236 / 92%);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 8px 20px rgb(38 48 79 / 14%);
+  cursor: pointer;
+  transition: transform 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.music-toggle-label {
+  display: inline-block;
+  overflow: hidden;
+  color: var(--wedding-navy);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.music-toggle-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+}
+
+.music-toggle:hover {
+  color: var(--wedding-navy);
+  background: #fffdf8;
+  transform: translateY(-2px);
+}
+
+.music-toggle:focus-visible {
+  outline: 2px solid var(--wedding-olive);
+  outline-offset: 3px;
 }
 
 .leaf-decoration {
@@ -1096,7 +1376,8 @@ a {
 }
 
 @media (max-width: 380px) {
-  .cover-content {
+  .envelope-flap-content,
+  .envelope-pocket-content {
     width: min(100% - 42px, 450px);
   }
 
@@ -1212,13 +1493,14 @@ a {
   font-style: italic;
 }
 
-  .guest-pass-count {
+.guest-pass-count {
   max-width: 100%;
   margin: 7px 0 0;
   color: var(--wedding-navy);
-  font-family: var(--font-display);
-  font-size: clamp(2.2rem, 9vw, 4.5rem);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-body);
+  font-size: clamp(2.2rem, 8.5vw, 3.8rem);
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
   line-height: 1.05;
   overflow-wrap: anywhere;
   text-wrap: balance;
@@ -1419,6 +1701,16 @@ a {
   font-size: clamp(2rem, 5.5vw, 3rem);
   font-weight: 500;
   line-height: 1.05;
+}
+
+.ceremony-time {
+  margin: 8px 0 0;
+  color: var(--wedding-olive);
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 3.2vw, 1.15rem);
+  font-weight: 500;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.1em;
 }
 
 .venue-name {
@@ -1789,10 +2081,11 @@ a {
 
 .gift-qr-artwork {
   width: min(100%, 330px);
+  aspect-ratio: 406 / 488;
   overflow: hidden;
   border: 1px solid rgb(122 90 60 / 18%);
   border-radius: 14px;
-  background: #fff;
+  background: linear-gradient(135deg, #fff 0%, #fbf6ec 100%);
   box-shadow: 0 16px 40px rgb(67 46 28 / 12%);
 }
 
@@ -1823,7 +2116,7 @@ a {
 .gift-qr-image {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   object-fit: contain;
 }
 
