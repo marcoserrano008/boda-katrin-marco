@@ -209,6 +209,8 @@ export function WeddingInvitation({
   const [isMusicPlaying, setIsMusicPlaying] = useState(false)
   const [showMusicHint, setShowMusicHint] = useState(false)
   const audioRef = useRef<HTMLAudioElement>(null)
+  const pausedByFocusRef = useRef(false)
+  const pausedByUserRef = useRef(false)
   const heroHeadingRef = useRef<HTMLHeadingElement>(null)
   const prefersReducedMotion = useReducedMotion()
   const coverRecipientLabel = guestGender
@@ -240,9 +242,55 @@ export function WeddingInvitation({
     return () => window.clearTimeout(timer)
   }, [hasEntered])
 
+  useEffect(() => {
+    const pauseForUnfocus = () => {
+      const audio = audioRef.current
+      if (!audio || audio.paused) return
+      pausedByFocusRef.current = true
+      audio.pause()
+    }
+
+    const resumeForFocus = () => {
+      const audio = audioRef.current
+      if (!audio || !pausedByFocusRef.current || pausedByUserRef.current) return
+      if (document.hidden) return
+      pausedByFocusRef.current = false
+      audio.volume = 0.3
+      void audio.play().catch(() => {
+        setIsMusicPlaying(false)
+      })
+    }
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        pauseForUnfocus()
+      } else if (document.hasFocus()) {
+        resumeForFocus()
+      }
+    }
+
+    const handleFocus = () => {
+      if (!document.hidden) resumeForFocus()
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    window.addEventListener('blur', pauseForUnfocus)
+    window.addEventListener('pagehide', pauseForUnfocus)
+    window.addEventListener('focus', handleFocus)
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+      window.removeEventListener('blur', pauseForUnfocus)
+      window.removeEventListener('pagehide', pauseForUnfocus)
+      window.removeEventListener('focus', handleFocus)
+    }
+  }, [])
+
   function openInvitation() {
     if (isOpening) return
     setIsOpening(true)
+    pausedByUserRef.current = false
+    pausedByFocusRef.current = false
     const audio = audioRef.current
     if (audio) {
       audio.volume = 0.3
@@ -259,10 +307,14 @@ export function WeddingInvitation({
     if (!audio) return
     audio.volume = 0.3
     if (audio.paused) {
+      pausedByUserRef.current = false
+      pausedByFocusRef.current = false
       void audio.play().catch(() => {
         setIsMusicPlaying(false)
       })
     } else {
+      pausedByUserRef.current = true
+      pausedByFocusRef.current = false
       audio.pause()
     }
   }
